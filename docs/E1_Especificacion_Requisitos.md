@@ -131,7 +131,7 @@ dato no puede salir de la máquina:
 | Decisión tomada | Alternativa descartada | Motivo |
 |---|---|---|
 | Vector store local (SQLite + numpy; ChromaDB hasta el 23/12/2026) | Pinecone (nube) | El índice viviría en un tercero |
-| Embeddings locales (fastembed/ONNX) | Embeddings de API | Cada mensaje viajaría al proveedor para vectorizarse |
+| Embeddings locales (ONNX, `src/incrustador.py`) | Embeddings de API | Cada mensaje viajaría al proveedor para vectorizarse |
 | Observabilidad local (`logs/`) | LangSmith | Manda las trazas completas a la nube |
 | Cifrado en reposo (Fernet) | JSON en claro | Un backup o un portátil perdido expondría todo |
 | Logs de **solo metadatos** | Loguear argumentos y resultados | El log en claro anula el cifrado en disco |

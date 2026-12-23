@@ -11,7 +11,7 @@ legible al lado). El texto se descifra del JSON solo en el instante de
 devolver un resultado de busqueda.
 
 RNF-06 tambien: todo es LOCAL. El modelo de embeddings corre en la maquina
-(fastembed/ONNX, sin PyTorch); ningun dato sale salvo, como siempre, la
+(ONNX, sin PyTorch); ningun dato sale salvo, como siempre, la
 llamada al LLM - que aqui ni interviene.
 """
 import logging
@@ -20,6 +20,7 @@ import logging
 import threading
 from pathlib import Path
 
+from src.incrustador import Incrustador
 from src.indice_vectores import IndiceVectores
 from src.storage import (
     CONVERSATIONS_DIR,
@@ -28,10 +29,8 @@ from src.storage import (
     listar_conversaciones,
 )
 
-# Modelo de embeddings elegido en F5.1 (ADR-003) por su calidad en español:
-# multilingue, 384 dimensiones, ~0.22GB en su version ONNX (verificado el
-# 24/07 con list_supported_models() de fastembed). El nombre debe ser EXACTO.
-_MODELO_EMBEDDINGS = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+# El modelo de embeddings (elegido en F5.1, ADR-003, por su calidad en español:
+# multilingue, 384 dimensiones, ~0.22GB en ONNX) se declara en incrustador.py.
 
 # Raiz del proyecto (rag.py vive en src/). Se usa para las rutas de disco.
 _RAIZ = Path(__file__).resolve().parent.parent
@@ -42,8 +41,8 @@ _RAIZ = Path(__file__).resolve().parent.parent
 _INDICE_DIR = _RAIZ / "indice_vectores"
 
 # Cache del modelo de embeddings. Se fija a proposito DENTRO del proyecto:
-# fastembed por defecto lo mete en la carpeta temporal del sistema, que se
-# vacia sola - y volveria a descargar los ~220MB cada dos por tres.
+# en una carpeta temporal del sistema se vaciaria sola, y habria que volver a
+# descargar los ~220MB cada dos por tres.
 _MODELO_CACHE_DIR = _RAIZ / ".modelos_cache"
 
 # Singletons perezosos: cargar el modelo y abrir el indice cuesta tiempo, asi
@@ -80,23 +79,8 @@ def _modelo():
     global _modelo_cache
     with _cerrojo:
         if _modelo_cache is None:
-            # Import perezoso: fastembed es pesado, no queremos pagarlo solo
-            # por importar este modulo (p. ej. en tests que no tocan el RAG).
-            import warnings
-
-            from fastembed import TextEmbedding
-
             _MODELO_CACHE_DIR.mkdir(exist_ok=True)
-            # fastembed 0.8 avisa de que este modelo usa "mean pooling" en vez
-            # de "CLS". Es informativo, no un problema: mean pooling es justo
-            # el correcto para los modelos sentence-transformers. Se silencia
-            # para no ensuciar la salida en cada arranque.
-            with warnings.catch_warnings():
-                warnings.simplefilter("ignore", category=UserWarning)
-                _modelo_cache = TextEmbedding(
-                    model_name=_MODELO_EMBEDDINGS,
-                    cache_dir=str(_MODELO_CACHE_DIR),
-                )
+            _modelo_cache = Incrustador(_MODELO_CACHE_DIR)
         return _modelo_cache
 
 

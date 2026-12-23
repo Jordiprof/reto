@@ -1,6 +1,6 @@
 # F5.3: tests de la memoria semantica (RAG local).
 #
-# NO usan el modelo de embeddings real (fastembed): descargarlo son ~220MB
+# NO usan el modelo de embeddings real: descargarlo son ~220MB
 # y necesitaria red - los tests deben ser deterministas y a coste 0 (misma
 # regla que el ProveedorFalso de F5.0/T6). Se inyecta un "modelo" falso que
 # convierte cada texto en un vector trivial pero suficiente para que la
@@ -34,7 +34,7 @@ class ModeloFalso:
 
 class _Vector(list):
     """Lista que ademas responde a .tolist() (como los arrays de numpy que
-    devuelve fastembed), para que rag._incrustar la trate igual."""
+    devuelve el modelo real), para que rag._incrustar la trate igual."""
 
     def tolist(self):
         return list(self)

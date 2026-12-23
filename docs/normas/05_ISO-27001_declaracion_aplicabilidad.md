@@ -100,8 +100,8 @@ servidor. Se cerraron quitando la librería: el índice vectorial es ahora
 `src/indice_vectores.py` (SQLite + numpy). Con ella salió `orjson`, que sumaba otros
 cuatro fallos sin corregir. `ci.yml` ya no contiene ningún `--ignore-vuln`.
 
-Queda un aviso sin parche publicado, el de `pillow` (ver `SECURITY.md`). No se acepta ni
-se ignora: el CI sigue en rojo hasta que haya versión corregida.
+El aviso de `pillow` (CVE-2026-137940, sin parche) se cerró igual: se quitó `fastembed`,
+que era quien lo traía. Lo sustituye `src/incrustador.py`.
 
 ## 4. El hueco que más pesa: A.5.31 (requisitos legales)
 

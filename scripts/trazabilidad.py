@@ -149,7 +149,7 @@ def leer_marcadores(directorio: Path = DIR_TESTS) -> tuple[dict, dict]:
     """Recorre tests/ con ast y recoge los marcadores de requisito y de control.
 
     Se usa ast y no pytest a proposito: asi la matriz se puede regenerar sin
-    tener el entorno completo instalado (numpy, fastembed y compania), y el
+    tener el entorno completo instalado (numpy, onnxruntime y compania), y el
     resultado no depende de que la suite pase.
     """
     trazas: dict[str, list[Traza]] = defaultdict(list)
