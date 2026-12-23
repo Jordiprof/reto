@@ -36,7 +36,7 @@ control"*.
 | Nivel 29119 | Aquí | Volumen |
 |---|---|---|
 | Unitario | Funciones puras: cálculo, saneado, clasificación de errores, parseo de fechas | La mayoría de los 815 |
-| Integración de componentes | Bucle LLM→tool→resultado→LLM con proveedor falso; RAG contra ChromaDB real en carpeta temporal | `test_llm_loop.py`, `test_rag.py` |
+| Integración de componentes | Bucle LLM→tool→resultado→LLM con proveedor falso; RAG contra el índice real en carpeta temporal | `test_llm_loop.py`, `test_rag.py` |
 | Sistema | Cerrojo entre **dos procesos de verdad**; bot contra un `Update` de Telegram construido a mano | `test_cerrojo.py`, `test_telegram_*.py` |
 | Aceptación | Manual, contra APIs reales | `E4 §3.4` — 15 fallos hallados |
 
@@ -66,7 +66,7 @@ local, `ruff` limpio, y todo control nuevo llega con su test.
 | Puerta | Comprobación | Dónde |
 |---|---|---|
 | Lint | `ruff check src tests scripts` | `ci.yml` |
-| Pruebas | Los 880 casos en verde | `ci.yml` |
+| Pruebas | Los 890 casos en verde | `ci.yml` |
 | Cadena de suministro | `pip-audit` sin `continue-on-error` | `ci.yml` |
 | Cobertura | No baja del 79 % de rama | job `normas` |
 | Trazabilidad | `trazabilidad.py --check` sale 0 | job `normas` |

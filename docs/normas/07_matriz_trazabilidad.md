@@ -104,6 +104,6 @@ Controles de `docs/E2_Arquitectura.md` §8 y de `ADR-005` marcados desde los tes
 
 ## Conteo de casos de prueba
 
-**880 casos** recolectados por pytest en 35 ficheros. Son casos, no funciones: 36 tests usan
+**890 casos** recolectados por pytest en 36 ficheros. Son casos, no funciones: 36 tests usan
 `@pytest.mark.parametrize` y cada uno expande a varios casos.
 

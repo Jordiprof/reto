@@ -24,9 +24,11 @@ resumenes/
 # Cache de pytest (se regenera solo en cada ejecucion)
 .pytest_cache/
 
-# F5.3: indice vectorial de ChromaDB (datos DERIVADOS de las conversaciones
+# F5.3: indice vectorial (datos DERIVADOS de las conversaciones
 # personales - NUNCA a git, RNF-06) y cache del modelo de embeddings (pesa
 # ~220MB, se descarga solo la primera vez).
+indice_vectores/
+# El indice antiguo, de cuando lo guardaba ChromaDB (hasta el 23/12/2026).
 chroma_db/
 .modelos_cache/
 

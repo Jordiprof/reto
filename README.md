@@ -149,7 +149,7 @@ CLI guarda en claro y avisa al arrancar, y **el bot de Telegram no arranca** sal
 pongas a propósito `PERMITIR_CONVERSACIONES_SIN_CIFRAR=1`) — y también indexada en
 `conversations.db` (SQLite, una fila por conversación — ver [E2 §2](docs/E2_Arquitectura.md)).
 Al arrancar, el agente indexa tus conversaciones pasadas en un índice de memoria
-semántica local (ChromaDB) para poder buscarlas por significado con la tool
+semántica local (SQLite + numpy, `src/indice_vectores.py`) para poder buscarlas por significado con la tool
 `buscar_en_recuerdos` — pregúntale algo que le contaste antes y la usará. La búsqueda
 devuelve **el intercambio completo**, pregunta y respuesta juntas: encontrar solo la
 pregunta no servía de nada, porque el dato está en lo que se contestó.
@@ -173,7 +173,7 @@ python -m src.telegram_bot
 ```
 
 > **Solo puede haber UNO corriendo.** La CLI y el bot comparten `conversations/` y el
-> índice de ChromaDB, que están pensados para un único proceso, así que el segundo en
+> índice de vectores, que están pensados para un único proceso, así que el segundo en
 > arrancar se niega con `⛔ Ya hay otro proceso usando la memoria` (ver `src/cerrojo.py`).
 > Si te pasa y no ves ninguna ventana abierta, es que quedó un proceso huérfano:
 >
@@ -284,7 +284,7 @@ que nadie entre.
 
 **Copia de seguridad:** [`scripts/backup-vps.ps1`](scripts/backup-vps.ps1) se trae las
 conversaciones al portátil. Copia **solo `conversations/`**, que es el único dato
-irreemplazable: `chroma_db/` es un índice derivado que el bot reconstruye solo al arrancar,
+irreemplazable: `indice_vectores/` es un índice derivado que el bot reconstruye solo al arrancar,
 y `conversations.db` guarda metadatos que ya viven en los `.json`. La `CONVERSATIONS_KEY`
 **no viaja con la copia** — va una vez a un gestor de contraseñas, porque guardarla al lado
 de los datos que cifra repetiría el problema que ya tiene el servidor. Sin ella, la copia

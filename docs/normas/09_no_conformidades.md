@@ -289,13 +289,13 @@ entrenamiento)** y **LLM10 (robo del modelo)**, sin una línea que diga por qué
 
 Un hueco sin explicar en una tabla de conformidad se lee como un olvido, aunque
 la respuesta sea trivial: aquí ambos **no aplican**, porque el proyecto no
-entrena ni aloja modelos propios. Con el matiz de que el índice ChromaDB sí es
+entrena ni aloja modelos propios. Con el matiz de que el índice de vectores sí es
 un almacén que el usuario alimenta, así que el envenenamiento de la memoria
 merece dos líneas propias.
 
 **Corrección aplicada**: las dos filas están ya en `E3 §6`, con su motivo. LLM03
 no aplica porque no se entrena ningún modelo, pero se declara su equivalente real
-—envenenar el índice ChromaDB— y cómo lo cierra `SEG-07`. LLM10 no aplica porque
+—envenenar el índice de vectores— y cómo lo cierra `SEG-07`. LLM10 no aplica porque
 no hay modelo propio que robar. La tabla de `E3` ya no tiene huecos sin explicar.
 
 ### NC-09 · Menor · `scripts/` no se lintea en el CI

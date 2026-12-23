@@ -502,7 +502,7 @@ def test_el_aviso_de_troceo_prohibe_afirmar_ausencias(monkeypatch):
 
 
 def test_el_documento_NO_entra_en_la_memoria_permanente(monkeypatch):
-    """Los trozos de un adjunto no deben acabar en ChromaDB: un documento
+    """Los trozos de un adjunto no deben acabar en el indice: un documento
     que se lee una vez no es una conversacion, y ensuciaria para siempre las
     busquedas de recuerdos."""
     import src.rag as rag

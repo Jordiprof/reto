@@ -167,7 +167,7 @@ def test_el_bot_no_arranca_si_la_memoria_esta_ocupada(monkeypatch, capsys):
     """Que exista el cerrojo no sirve de nada si main_bot() no lo coge.
 
     Y ademas se comprueba QUE NO TOCA NADA: ni construye la Application ni
-    indexa. Indexar ya escribe en el indice de ChromaDB, que es justo el
+    indexa. Indexar ya escribe en el indice de vectores, que es justo el
     fichero que estamos protegiendo - hacerlo antes de saber si podemos
     seria haber corrompido lo que veniamos a salvar.
     """

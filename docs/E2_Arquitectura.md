@@ -55,7 +55,7 @@ flowchart TB
     subgraph DAT["DATOS (todo local)"]
         JSON[("conversations/*.json<br/>cifrado Fernet")]
         SQL[("conversations.db<br/>SQLite")]
-        VEC[("chroma_db/<br/>embeddings locales")]
+        VEC[("indice_vectores/<br/>embeddings locales")]
         LOG[("logs/agente.log<br/>solo metadatos")]
     end
 
@@ -93,7 +93,7 @@ flowchart TB
 | Documentos | `src/documentos.py` | 479 | PDF/Word: validación, troceo, caché por hash, anti-bomba de descompresión |
 | Resumen por bloques | `src/resumen_largo.py` | 513 | `/condensar`: dos pasadas, caché de lectura, Gemini a dedo por cuota |
 | Persistencia | `src/storage.py` | 342 | JSON cifrado (Fernet) + índice SQLite |
-| Memoria semántica | `src/rag.py` | 586 | ChromaDB embebido + embeddings locales, ventana de turno, filtro de ruido |
+| Memoria semántica | `src/rag.py` | 586 | Embeddings locales sobre `src/indice_vectores.py` (SQLite + numpy), ventana de turno, filtro de ruido |
 | Voz | `src/voz.py` | 322 | Whisper en Groq para escuchar + Piper **local** para hablar |
 | Cerrojo | `src/cerrojo.py` | 140 | Cerrojo del SO: impide que CLI y bot corran a la vez |
 | Configuración | `src/config.py` | 606 | Carga de `.env`, catálogo de modelos, lista blanca de dominios |
@@ -141,7 +141,7 @@ sequenceDiagram
     deactivate R
 
     R-->>AG: respuesta
-    AG->>AG: guarda turno + indexa en ChromaDB
+    AG->>AG: guarda turno + indexa sus vectores
     AG-->>U: "En Madrid hay 31 °C y está despejado"
 ```
 

@@ -10,10 +10,8 @@
 #   1. Round-trip: indexar y luego encontrar por significado aproximado.
 #   2. Idempotencia: reindexar no duplica.
 #   3. EL PUNTO CLAVE DE PRIVACIDAD: el texto en claro NO queda guardado en
-#      ChromaDB (solo vectores + punteros) - el "canal lateral" que advirtio
+#      el indice (solo vectores + punteros) - el "canal lateral" que advirtio
 #      el comite. Si esto se rompe, el cifrado de storage.py no sirve.
-import json
-
 import pytest
 from cryptography.fernet import Fernet
 
@@ -44,7 +42,7 @@ class _Vector(list):
 
 @pytest.fixture
 def rag_aislado(tmp_path, monkeypatch):
-    """Redirige TODAS las rutas (conversaciones + indice ChromaDB) a una
+    """Redirige TODAS las rutas (conversaciones + indice de vectores) a una
     carpeta temporal, inyecta el modelo falso y resetea los singletons de
     rag para que cada test empiece limpio."""
     # storage: conversaciones y su indice SQLite en la carpeta temporal.
@@ -53,7 +51,7 @@ def rag_aislado(tmp_path, monkeypatch):
     storage.CONVERSATIONS_DIR.mkdir()
     # rag mira CONVERSATIONS_DIR importado en su propio modulo: se apunta igual.
     monkeypatch.setattr(rag, "CONVERSATIONS_DIR", storage.CONVERSATIONS_DIR)
-    monkeypatch.setattr(rag, "_CHROMA_DIR", tmp_path / "chroma_db")
+    monkeypatch.setattr(rag, "_INDICE_DIR", tmp_path / "indice_vectores")
 
     # Singletons: resetear + inyectar el modelo falso (evita descargar nada).
     monkeypatch.setattr(rag, "_modelo_cache", ModeloFalso())
@@ -122,28 +120,30 @@ def test_el_system_prompt_no_se_indexa(rag_aislado):
     rag.indexar_conversaciones()
 
     # 2 mensajes indexados (user + assistant), nunca el system.
-    assert rag._coleccion().count() == 2
+    assert rag._coleccion().contar() == 2
 
 
 @pytest.mark.requisito("RNF-06")
 @pytest.mark.control("E2-REPOSO")
-def test_chromadb_no_guarda_el_texto_en_claro(rag_aislado):
+def test_el_indice_no_guarda_el_texto_en_claro(rag_aislado):
     """EL TEST DE PRIVACIDAD (comite 24/07): en el indice solo debe haber
     vectores y punteros (fichero + indice + rol + fecha), NUNCA el texto de
-    los mensajes. Si el texto apareciera aqui, chroma_db/ seria un canal
+    los mensajes. Si el texto apareciera aqui, el indice seria un canal
     lateral que deja legible lo que storage.py cifra."""
     _guardar(CONV_MEDICO)
     rag.indexar_conversaciones()
 
-    volcado = rag._coleccion().get(include=["metadatas", "documents"])
-
-    # El contenido de los mensajes NO esta en ninguna parte del indice.
-    texto_completo = json.dumps(volcado, ensure_ascii=False, default=str)
-    assert "cita del medico" not in texto_completo
-    assert "jueves apuntado" not in texto_completo
+    # Se miran los BYTES de todos los ficheros del indice, no lo que devuelva su
+    # propia API: asi el test no depende de que la clase se porte bien.
+    ficheros = [f for f in rag._INDICE_DIR.rglob("*") if f.is_file()]
+    assert ficheros
+    crudo = b"".join(f.read_bytes() for f in ficheros)
+    assert b"cita del medico" not in crudo
+    assert b"jueves apuntado" not in crudo
     # Lo que SI hay: punteros para volver a buscarlo en el JSON.
-    assert volcado["metadatas"][0]["fichero"].endswith(".json")
-    assert "indice" in volcado["metadatas"][0]
+    metadatos, _ = rag._coleccion().buscar([1.0, 1.0, 0.0], n=1)
+    assert metadatos[0]["fichero"].endswith(".json")
+    assert "indice" in metadatos[0]
 
 
 def test_busqueda_descifra_bajo_demanda(rag_aislado, monkeypatch):
@@ -180,7 +180,7 @@ def test_indexar_una_sola_conversacion(rag_aislado):
     _guardar(CONV_PYTHON)
 
     assert rag.indexar_conversacion(ruta_medico) == 2  # user + assistant
-    assert rag._coleccion().count() == 2               # el python NO esta
+    assert rag._coleccion().contar() == 2               # el python NO esta
 
     resultados = rag.buscar("python", n=3)
     assert all("python" not in _texto_de(r).lower() for r in resultados)
@@ -209,7 +209,7 @@ def test_conversacion_reescrita_solo_indexa_lo_nuevo(rag_aislado):
     storage.guardar_conversacion(ampliada, "groq", "m", ruta=ruta)
 
     assert rag.indexar_conversacion(ruta) == 2  # solo los 2 nuevos
-    assert rag._coleccion().count() == 4        # 2 + 2, sin duplicados
+    assert rag._coleccion().contar() == 4        # 2 + 2, sin duplicados
 
 
 @pytest.mark.requisito("RF-18")
@@ -239,15 +239,15 @@ def test_indexar_conversacion_inexistente_no_revienta(rag_aislado):
 @pytest.mark.requisito("RF-19")
 def test_olvidar_conversacion_la_saca_del_indice(rag_aislado):
     """La otra mitad de borrar: sin esto quedarian vectores huerfanos en
-    ChromaDB, saliendo como resultados que luego se descartan al no poder
+    el indice, saliendo como resultados que luego se descartan al no poder
     abrir el fichero - ocupando sitio y empeorando la busqueda en silencio."""
     ruta = _guardar(CONV_MEDICO)
     rag.indexar_conversacion(ruta)
-    assert rag._coleccion().count() == 2
+    assert rag._coleccion().contar() == 2
 
     assert rag.olvidar_conversacion(ruta) == 2
 
-    assert rag._coleccion().count() == 0
+    assert rag._coleccion().contar() == 0
     assert rag.buscar("cita del medico") == []
 
 
@@ -259,7 +259,7 @@ def test_olvidar_solo_afecta_a_esa_conversacion(rag_aislado):
 
     rag.olvidar_conversacion(ruta_medico)
 
-    assert rag._coleccion().count() == 1  # queda el de python
+    assert rag._coleccion().contar() == 1  # queda el de python
     assert _texto_de(rag.buscar("python", n=1)[0]).lower().count("python") >= 1
 
 
@@ -309,26 +309,26 @@ def test_la_pregunta_y_su_respuesta_NO_ocupan_dos_plazas(rag_aislado):
     3 de las 5 plazas."""
     _guardar(CONV_COLOR)
     rag.indexar_conversaciones()
-    assert rag._coleccion().count() == 2  # los DOS mensajes indexados
+    assert rag._coleccion().contar() == 2  # los DOS mensajes indexados
 
     resultados = rag.buscar("python medico", n=5)
 
     assert len(resultados) == 1
 
 
-def test_se_piden_a_chroma_mas_aciertos_que_turnos(rag_aislado, monkeypatch):
+def test_se_piden_al_indice_mas_aciertos_que_turnos(rag_aislado, monkeypatch):
     """El sobremuestreo. Sin margen, los aciertos que colapsan en el mismo
     turno dejarian menos resultados de los pedidos. Se comprueba sobre la
-    llamada real a Chroma, no sobre la constante."""
+    llamada real al indice, no sobre la constante."""
     _guardar(CONV_MEDICO)
     rag.indexar_conversaciones()
 
     pedidos = []
     coleccion = rag._coleccion()
-    original = coleccion.query
+    original = coleccion.buscar
     monkeypatch.setattr(
-        coleccion, "query",
-        lambda **kw: pedidos.append(kw["n_results"]) or original(**kw),
+        coleccion, "buscar",
+        lambda vector, n: pedidos.append(n) or original(vector, n),
     )
 
     rag.buscar("medico", n=2)
@@ -434,7 +434,7 @@ def test_R01_compactar_en_el_bot_NO_borra_lo_viejo_del_disco_ni_del_indice(
 
     # 2. El indice tiene un vector por cada mensaje (sin el system prompt):
     #    ninguno se quedo sin indexar por un id "repetido".
-    assert rag._coleccion().count() == total - 1
+    assert rag._coleccion().contar() == total - 1
 
     # 3. Y /recuerdo devuelve el texto CORRECTO, no el que ocupe ahora esa
     #    posicion del fichero.
@@ -474,7 +474,7 @@ def test_de_un_turno_se_conserva_el_acierto_MAS_CERCANO():
     cercano. Sin el `if` se quedaba el PEOR, y la distancia es informacion
     que buscar() devuelve a quien la llame.
 
-    Se prueba sobre la funcion pura, sin Chroma: asi el test mide la regla
+    Se prueba sobre la funcion pura, sin indice: asi el test mide la regla
     y no la casualidad de que dos vectores queden a tal o cual distancia.
     """
     metadatos = [

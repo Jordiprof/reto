@@ -179,7 +179,7 @@ def test_elegir_conversacion_incluye_volver_al_final(monkeypatch, tmp_path):
 def test_los_comandos_de_memoria_existen_en_LOS_DOS_interfaces(monkeypatch):
     """LA INVARIANTE QUE IMPORTA A FUTURO (28/07).
 
-    La CLI y el bot comparten la MISMA memoria (conversations/ + chroma_db/),
+    La CLI y el bot comparten la MISMA memoria (conversations/ + indice_vectores/),
     asi que una operacion sobre ella debe poder hacerse desde los dos sitios.
     Si no, acabas con datos que solo puedes gestionar segun por donde entres
     - que es justo lo que paso hoy: /recuerdo y /borrar nacieron solo en

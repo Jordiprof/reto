@@ -18,7 +18,7 @@
 # POR QUE EN MEMORIA Y NO EN DISCO: nada se escribe en adjuntos/ ni en
 # ningun sitio persistente. Guardar en disco añadiria limpieza de ficheros
 # huerfanos y una forma nueva de que la CLI y el bot (dos procesos, ver
-# limitacion ya documentada sobre chroma_db/) se pisaran el uno al otro.
+# limitacion ya documentada en src/cerrojo.py) se pisaran el uno al otro.
 # Los bytes viven solo mientras dura el objeto Agente/turno en RAM.
 #
 # POR QUE UN ContextVar Y NO UN PARAMETRO MAS: las tools de este proyecto
@@ -316,7 +316,7 @@ def extraer_texto(adjunto: DocumentoAdjunto) -> str:
 #
 # Se reutiliza el modelo de embeddings que ya usa el RAG de conversaciones
 # (rag.incrustar_textos). Pero OJO a la diferencia, que es deliberada: esto
-# NO toca la coleccion de ChromaDB. Los vectores se calculan, se usan y se
+# NO toca el indice persistente. Los vectores se calculan, se usan y se
 # tiran. Un documento que se lee una vez no es una conversacion, y meterlo
 # en la memoria permanente ensuciaria las busquedas de recuerdos para
 # siempre (justo el ruido que /salir->descartar viene a evitar).

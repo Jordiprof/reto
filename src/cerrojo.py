@@ -1,10 +1,10 @@
 # Cerrojo entre PROCESOS para la memoria compartida (01/08).
 #
-# POR QUE EXISTE: `conversations/` y sobre todo el indice de ChromaDB estan
-# pensados para UN proceso. ChromaDB usa `PersistentClient`, que es una base
-# de datos embebida: dos procesos escribiendo a la vez pueden corromper el
-# indice. Hasta hoy esto era un LIMITE DOCUMENTADO con un aviso por pantalla,
-# y dejo de serlo porque ya paso DOS veces de verdad:
+# POR QUE EXISTE: `conversations/` y el indice de vectores estan pensados
+# para UN proceso: dos escribiendo a la vez se pisan los ficheros. (Con
+# ChromaDB, hasta el 23/12/2026, ademas podian corromper el indice.)
+# Antes esto era un LIMITE DOCUMENTADO con un aviso por pantalla, y dejo de
+# serlo porque ya paso DOS veces de verdad:
 #   - 31/07: Jordi ejecuto `main.py` con el bot arrancado.
 #   - 01/08: apareciero DOS `python -m src.telegram_bot` a la vez.
 # El segundo caso ademas rompe cosas que no son la base de datos: el estado
@@ -65,8 +65,8 @@ class CerrojoMemoria:
             fichero.close()
             raise MemoriaOcupada(
                 "Ya hay otro proceso usando la memoria (el bot o la terminal).\n"
-                "Solo puede haber UNO a la vez: dos procesos sobre el mismo índice "
-                "de ChromaDB pueden corromperlo, y además cada uno tendría su propio "
+                "Solo puede haber UNO a la vez: dos procesos sobre la misma memoria "
+                "se pisarían, y además cada uno tendría su propio "
                 "estado en memoria.\n"
                 "Cierra el que esté abierto y vuelve a intentarlo."
             ) from None
