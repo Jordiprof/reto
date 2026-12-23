@@ -73,7 +73,7 @@ corrigió declarando también el caso contrario, explícitamente (commit `f4fadf
 (`NC-08`). Se cierra aquí.
 
 LLM03 es envenenamiento de datos de entrenamiento y **no aplica**: el proyecto no
-entrena ni afina modelos. Pero su equivalente sí existe: el índice ChromaDB es un
+entrena ni afina modelos. Pero su equivalente sí existe: el índice de vectores es un
 almacén persistente que el usuario alimenta, y del que se recuperan fragmentos
 que acaban en el contexto del modelo. Un texto malicioso guardado hoy puede
 influir en una respuesta dentro de un mes.

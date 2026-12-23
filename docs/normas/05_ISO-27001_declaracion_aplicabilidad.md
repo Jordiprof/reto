@@ -92,19 +92,16 @@ Hetzner. Se declaran fuera de alcance en `00_alcance.md` §2.
 | A.8.32 Gestión de cambios | ✅ | Git con ramas por nivel, tags por entrega, ADR para lo estructural |
 | A.8.33 Información de prueba | ✅ | Ninguna prueba usa datos reales ni gasta cuota: `ProveedorFalso` en `conftest.py` |
 
-## 3. Excepción de seguridad registrada
+## 3. Excepciones de seguridad registradas
 
-Una SoA sin sus excepciones no vale nada. Hay exactamente una:
+**Ninguna desde el 23/12/2026.** Las que había eran cuatro CVE de `chromadb 1.5.9`
+sin parche (CVE-2026-45829, 45830, 45831 y 45833), aceptadas porque exigían el modo
+servidor. Se cerraron quitando la librería: el índice vectorial es ahora
+`src/indice_vectores.py` (SQLite + numpy). Con ella salió `orjson`, que sumaba otros
+cuatro fallos sin corregir. `ci.yml` ya no contiene ningún `--ignore-vuln`.
 
-| Campo | Valor |
-|---|---|
-| **Vulnerabilidad** | `CVE-2026-45829` / `GHSA-f4j7-r4q5-qw2c` en `chromadb 1.5.9` |
-| **Naturaleza** | Inyección de código previa a autenticación en el endpoint HTTP del **servidor** de Chroma |
-| **Por qué se acepta** | Este proyecto usa `PersistentClient`, modo embebido, **sin abrir ningún puerto**. La superficie vulnerable no se instancia. Verificado, no supuesto |
-| **Cómo se materializa** | `--ignore-vuln CVE-2026-45829` en `ci.yml:82`, con el ID explícito |
-| **Condición de revisión** | En cuanto se publique parche, se quita la línea |
-| **Riesgo residual** | Bajo |
-| **Problema** | La justificación completa apunta a `Tareas_Pendientes.md`, **que no está en el repositorio** (`NC-14`). Una excepción de seguridad cuyo motivo remite a un documento ausente no se sostiene sola. Por eso se transcribe aquí |
+Queda un aviso sin parche publicado, el de `pillow` (ver `SECURITY.md`). No se acepta ni
+se ignora: el CI sigue en rojo hasta que haya versión corregida.
 
 ## 4. El hueco que más pesa: A.5.31 (requisitos legales)
 

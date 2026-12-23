@@ -55,24 +55,18 @@ están declarados como limitaciones aceptadas.
 
 ## Vulnerabilidades conocidas y aceptadas
 
-Hay **cuatro CVE de `chromadb`** que `pip-audit` detecta y el CI ignora **con
-motivo escrito**, porque todas exigen el modo servidor HTTP y este proyecto usa
-`PersistentClient` embebido sin abrir puertos:
+**Aceptadas: ninguna.** El CI no ignora ningún aviso de `pip-audit`.
 
-| CVE | Severidad | Por qué no aplica |
-|---|---|---|
-| CVE-2026-45829 | — | Inyección de código previa a autenticación en el endpoint HTTP del servidor |
-| CVE-2026-45833 | Crítica (9,4) | Inyección de código vía `/api/v2/`, requiere atacante autenticado y `trust_remote_code=true` |
-| CVE-2026-45830 | Alta | Un usuario autenticado accede a colecciones de otro *tenant* |
-| CVE-2026-45831 | Alta | `SimpleRBACAuthorizationProvider` no comprueba a qué *tenant* aplica un permiso |
+**Pendiente de parche: `pillow` 13.0.0** (CVE-2026-137940, publicada el 22/12/2026,
+gravedad moderada, sin versión corregida a 23/12/2026). Llega a través de
+`fastembed`. El fallo está en `ImageMath`, que ni este proyecto ni ninguna de sus
+dependencias usa. Hasta que `pillow` publique la corrección, `pip-audit` deja el CI
+en rojo.
 
-Ninguna tiene parche publicado: `chromadb 1.5.9` sigue siendo la última versión.
-La justificación completa está en el propio
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) y en
-[`docs/normas/05_ISO-27001_declaracion_aplicabilidad.md`](docs/normas/05_ISO-27001_declaracion_aplicabilidad.md) §3.
-
-**Si algún día se levantara un servidor de Chroma, esas cuatro excepciones dejan
-de ser válidas de golpe.**
+Hasta el 23/12/2026 se aceptaban cuatro CVE de `chromadb` (CVE-2026-45829, 45830,
+45831 y 45833), que exigían su modo servidor y no tenían parche. Se quitó la
+librería, y con ella `orjson`, que tenía otros cuatro fallos sin corregir. El
+índice de la memoria lo lleva ahora [`src/indice_vectores.py`](src/indice_vectores.py).
 
 ## Cómo se verifica la seguridad aquí
 

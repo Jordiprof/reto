@@ -16,10 +16,10 @@ para ejecutarlo:
 |---|---|
 | Código de la aplicación | `src/` — 18 módulos, 11.205 líneas |
 | Batería de pruebas | `tests/` — 35 ficheros, 830 casos, 12.478 líneas |
-| Cadena de suministro | `requirements-lock.txt` — 111 paquetes con hash SHA256 |
+| Cadena de suministro | `requirements-lock.txt` — 64 paquetes con hash SHA256 |
 | Integración continua | `.github/workflows/ci.yml` |
 | Despliegue | `scripts/jimmy.service` y unidades systemd asociadas, en una VPS Hetzner CX23 (Ubuntu 26.04) |
-| Datos en reposo | Conversaciones cifradas con Fernet, índice ChromaDB, índice SQLite |
+| Datos en reposo | Conversaciones cifradas con Fernet, índice de vectores (SQLite), índice de conversaciones (SQLite) |
 | Documentación de ingeniería | `docs/` — E1 a E4, 6 ADR y el diario de decisiones |
 
 ## 2. Qué NO entra, y por qué

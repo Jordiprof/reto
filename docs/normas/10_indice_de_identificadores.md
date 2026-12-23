@@ -53,7 +53,7 @@ La columna "usos" es el recuento real en el repositorio a 04/09/2026.
 
 | ID | Usos | Qué es |
 |---|---|---|
-| `DEP-01` | 4 | `CVE-2026-45829` en `chromadb 1.5.9`: evaluada, aceptada con motivo. Ver `05` §3 |
+| `DEP-01` | 4 | `CVE-2026-45829` en `chromadb 1.5.9`: aceptada con motivo hasta el 23/12/2026, cuando se quitó `chromadb`. Ver `05` §3 |
 | `DEP-04` | 5 | `--require-hashes`: la versión dice *qué* paquete, el hash fija su *contenido* |
 | `DEP-05` | 3 | Acciones de GitHub fijadas por SHA y no por tag (un tag es móvil) |
 | `DEP-06` | 2 | `permissions: contents: read` en el workflow: mínimo privilegio |

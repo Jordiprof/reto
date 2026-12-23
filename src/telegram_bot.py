@@ -55,7 +55,7 @@ from src.main import SYSTEM_PROMPT
 
 # F5.2+ (memoria compartida): el bot escribe en el MISMO almacen que la CLI.
 # indexar_conversacion se importa aqui arriba (no perezoso) a proposito: si
-# faltara chromadb, mejor enterarse al arrancar el bot que a mitad del
+# faltara numpy, mejor enterarse al arrancar el bot que a mitad del
 # primer turno.
 from src.rag import indexar_conversacion, indexar_conversaciones, olvidar_conversacion
 from src.storage import (
@@ -326,7 +326,7 @@ def _persistir(user_id: int, nombre: str | None = None) -> Path | None:
     en RAM, se perdia al parar el proceso y NO alimentaba el RAG, asi que
     buscar_en_recuerdos solo encontraba lo escrito desde la terminal. Ahora
     las dos entradas escriben en el mismo sitio (conversations/ cifrado +
-    indice de ChromaDB) y cualquiera de las dos recuerda lo de la otra.
+    indice de vectores) y cualquiera de las dos recuerda lo de la otra.
 
     Se llama DESPUES de responder al usuario, no antes: guardar es
     importante, pero no tanto como contestar. Y por eso mismo no lanza -
@@ -1772,7 +1772,7 @@ def _descartar(user_id: int) -> bool:
     """Borra del disco Y del indice la conversacion en curso.
 
     Las dos cosas, no una: borrar solo el JSON dejaria los vectores
-    huerfanos en ChromaDB (ver rag.olvidar_conversacion), y borrar solo del
+    huerfanos en el indice (ver rag.olvidar_conversacion), y borrar solo del
     indice dejaria el contenido cifrado en disco. Sincrona y bloqueante:
     llamar con asyncio.to_thread.
     """
@@ -2639,7 +2639,7 @@ def main_bot() -> None:
     #
     # Va antes de construir la Application, antes de indexar y antes de
     # hablar con Telegram: si no somos los unicos, no queremos haber tocado
-    # NADA. Indexar ya escribe en el indice de ChromaDB, que es justo el
+    # NADA. Indexar ya escribe en el indice de vectores, que es justo el
     # fichero que estamos protegiendo.
     #
     # Deja de ser un aviso por pantalla y pasa a IMPEDIRLO porque el aviso
@@ -2722,11 +2722,11 @@ def _arrancar(cerrojo) -> None:
     # F5.2+: el bot y la CLI comparten memoria, y eso tiene un limite que hay
     # que decir EN PANTALLA (no solo en el log, que nadie mira mientras usa el
     # programa - misma leccion que el aviso de cifrado apagado en main.py).
-    # ChromaDB en modo PersistentClient esta pensado para UN proceso: dos a la
-    # vez sobre chroma_db/ pueden corromper el indice. El cerrojo de rag.py
+    # La memoria esta pensada para UN proceso: dos a la vez se pisarian. El
+    # cerrojo de rag.py
     # protege hilos DENTRO de un proceso, no procesos distintos.
     print(
-        "ℹ️ Comparto memoria con la CLI (conversations/ + chroma_db/). "
+        "ℹ️ Comparto memoria con la CLI (conversations/ + indice_vectores/). "
         "Mientras yo esté vivo, la CLI y otro bot NO podrán arrancar: "
         "tengo cogido el cerrojo."
     )

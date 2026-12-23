@@ -2,7 +2,7 @@
 #
 # _ejecutar_tool logueaba args=%s y ->%s en claro: para buscar_en_recuerdos
 # eso es texto DESCIFRADO de conversaciones pasadas (ver src/rag.py). El
-# mismo razonamiento que test_chromadb_no_guarda_el_texto_en_claro
+# mismo razonamiento que test_el_indice_no_guarda_el_texto_en_claro
 # (tests/test_rag.py), aplicado a un canal que nadie habia mirado: el
 # cifrado Fernet de storage.py no sirve de nada si el dato sale en claro
 # por logging.
@@ -36,7 +36,7 @@ FRASE_PERSONAL = "la cita del medico del jueves con el doctor Ramirez"
 @pytest.mark.control("E2-TRAZAS")
 def test_el_log_no_guarda_el_contenido_que_devuelve_una_tool(caplog, monkeypatch):
     """EL TEST DE PRIVACIDAD DE LOGS (F5.2), hermano de
-    test_chromadb_no_guarda_el_texto_en_claro. Se registra una tool falsa
+    test_el_indice_no_guarda_el_texto_en_claro. Se registra una tool falsa
     que devuelve texto personal, para no depender del RAG real."""
     monkeypatch.setitem(
         tools.HERRAMIENTAS,

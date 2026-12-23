@@ -248,7 +248,7 @@ COMANDOS = {
     "/historial": "Ver tus conversaciones guardadas (con fecha y nombre)",
     # F5.2+ (28/07): los dos nacieron en el bot de Telegram y se traen aqui
     # por SIMETRIA. El motivo no es estetico: la CLI y el bot comparten la
-    # MISMA memoria (conversations/ + chroma_db/), asi que una operacion que
+    # MISMA memoria (conversations/ + indice_vectores/), asi que una operacion que
     # se puede hacer sobre ella desde un lado tiene que poder hacerse desde
     # el otro - si no, acabas con datos que solo puedes gestionar segun por
     # donde entres.
@@ -759,8 +759,8 @@ def _sesion():
                 continue
 
             # F5.2+ (28/07): borra una conversacion guardada de LOS DOS
-            # sitios - el JSON (+ su fila en SQLite) y los vectores de
-            # ChromaDB. Solo el JSON dejaria vectores huerfanos que siguen
+            # sitios - el JSON (+ su fila en SQLite) y los vectores del
+            # indice. Solo el JSON dejaria vectores huerfanos que siguen
             # saliendo en las busquedas y luego se descartan al no poder
             # abrir el fichero; solo el indice dejaria el contenido cifrado
             # en disco. Aqui no hace falta validar la ruta (a diferencia del

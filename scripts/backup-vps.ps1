@@ -7,7 +7,7 @@
 
     Copia SOLO `conversations/`. Es el unico dato irreemplazable del servidor:
 
-      - `chroma_db/`      NO se copia. Es un indice DERIVADO de conversations/.
+      - `indice_vectores/` NO se copia. Es un indice DERIVADO de conversations/.
                           Si se pierde, el bot lo reconstruye solo al arrancar
                           (ver src/rag.py: los ids son deterministas, asi que
                           reindexar no duplica nada).
