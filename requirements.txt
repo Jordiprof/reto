@@ -8,7 +8,9 @@ questionary==2.1.1
 pydantic==2.13.4
 cryptography==50.0.0
 numpy==2.5.1
-fastembed==0.9.1
+onnxruntime==1.27.0
+tokenizers==0.23.1
+huggingface-hub==1.24.0
 pytest==9.1.1
 ruff==0.14.4
 python-telegram-bot==22.8

@@ -90,7 +90,7 @@ CPUQuota=80%
 
 # --- Endurecimiento ---
 # Conjunto moderado a proposito. NO se usa ProtectHome=true: el proyecto
-# vive en /home/bot-jimmy y fastembed guarda el modelo de embeddings en la
+# vive en /home/bot-jimmy y el bot guarda el modelo de embeddings en la
 # cache del usuario, asi que aislar /home rompe el arranque.
 NoNewPrivileges=true
 PrivateTmp=true

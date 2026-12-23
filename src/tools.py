@@ -247,7 +247,7 @@ def buscar_en_recuerdos(consulta: str) -> str:
     """Busca en la memoria semantica (RAG local) y formatea los resultados
     para que los lea el modelo.
 
-    Import perezoso de rag: arrastra fastembed/chromadb, que son pesados -
+    Import perezoso de rag: arrastra onnxruntime y numpy, que son pesados -
     no queremos pagarlos solo por importar tools.py (p. ej. en los tests de
     la calculadora, que no tocan el RAG).
     """

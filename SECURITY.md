@@ -57,11 +57,8 @@ están declarados como limitaciones aceptadas.
 
 **Aceptadas: ninguna.** El CI no ignora ningún aviso de `pip-audit`.
 
-**Pendiente de parche: `pillow` 13.0.0** (CVE-2026-137940, publicada el 22/12/2026,
-gravedad moderada, sin versión corregida a 23/12/2026). Llega a través de
-`fastembed`. El fallo está en `ImageMath`, que ni este proyecto ni ninguna de sus
-dependencias usa. Hasta que `pillow` publique la corrección, `pip-audit` deja el CI
-en rojo.
+`pillow` 13.0.0 (CVE-2026-137940, sin versión corregida a 23/12/2026) también se quitó:
+solo llegaba con `fastembed`, sustituido por [`src/incrustador.py`](src/incrustador.py).
 
 Hasta el 23/12/2026 se aceptaban cuatro CVE de `chromadb` (CVE-2026-45829, 45830,
 45831 y 45833), que exigían su modo servidor y no tenían parche. Se quitó la

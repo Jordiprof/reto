@@ -52,7 +52,7 @@ no se sostiene. Las limitaciones completas están en §6, sin esconder ninguna.
 | Métrica | Valor |
 |---|---|
 | Código fuente | **11.205 líneas** (18 módulos) |
-| Tests | **890 tests, todos en verde** (831 hasta el 06/09; +49 de la auditoría de seguridad de noviembre; +10 del índice de vectores propio, diciembre) |
+| Tests | **894 tests, todos en verde** (831 hasta el 06/09; +49 de la auditoría de seguridad de noviembre; +14 del índice de vectores y el modelo propios, diciembre) |
 | Proporción test/código | **1,12 : 1** — hay más test que código |
 | Cobertura de rama | **79,86 %** (medida por primera vez el 04/09; umbral en CI = 79) |
 | Verificación por mutación | Primera ejecución real (06/09): 167 mutantes sobre los 3 módulos críticos, 100 muertos, 67 vivos — 1 no era ruido y cerró NC-07 |
@@ -136,6 +136,7 @@ Detalle día a día en el diario de decisiones (04/09 en adelante) y en `docs/no
 | `test_resumen_largo.py` | 36 | `/condensar` por bloques |
 | `test_rag.py` | 30 | Memoria semántica, privacidad del índice |
 | `test_indice_vectores.py` | 10 | Índice de vectores propio: orden, persistencia, borrado, datos inválidos |
+| `test_incrustador.py` | 4 | Texto a vector: media sin relleno, lotes, revisión fijada |
 | `test_readme.py` | 28 | **Que el README no mienta** |
 | `test_noticias.py` | 37 | `/noticias`: RSS, fechas RFC-822/ISO, lista blanca |
 | `test_llm_loop.py` | 25 | Bucle de tools, presupuesto, idempotencia |
@@ -164,7 +165,7 @@ Detalle día a día en el diario de decisiones (04/09 en adelante) y en `docs/no
 | `test_clave_cifrado.py` | 9 | Validación de la clave Fernet |
 | `test_redirecciones.py` | 7 | Que una redirección no salte el guardián |
 | `test_llm_client.py` | 5 | Despacho de tools |
-| **TOTAL** | **890** | |
+| **TOTAL** | **894** | |
 
 ### 3.2 Cómo se ejecutan
 
@@ -274,7 +275,7 @@ python -m src.telegram_bot
 - [x] Licencia propietaria, coherente con que el proyecto se comparte para evaluarlo, no para reutilizarlo
 
 ### 5.2 Tests
-- [x] 890 tests en verde
+- [x] 894 tests en verde
 - [x] Cobertura de rama medida (79,86 %) con umbral real en CI, no uno "redondo"
 - [x] Controles críticos validados **por mutación** — primera ejecución real el 06/09, cerró NC-07
 - [x] Tests de privacidad que reproducen la fuga real del 27/07
